@@ -15,7 +15,7 @@ import (
 templ Page(title string, nav *NavigationItem) {
 	{{ bd := FromContext(ctx) }}
 	<!DOCTYPE html>
-	<html class="h-full" lang={ i18n.T(ctx, i18n.KeyLanguageCode) }>
+	<html class="h-full bg-sidebar" lang={ i18n.T(ctx, i18n.KeyLanguageCode) }>
 		<head>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -35,7 +35,7 @@ templ Page(title string, nav *NavigationItem) {
 			<link rel="preload" href="/assets/fonts/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
 			@components.Scripts()
 		</head>
-		<body class="h-full">
+		<body class="h-full bg-sidebar">
 			if bd.User != nil {
 				<form id="refresh-form" method="post" action={ consts.RouteRefresh }></form>
 				<form id="logout-form" method="post" action={ consts.RouteLogout }></form>
