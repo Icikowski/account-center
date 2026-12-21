@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/rs/zerolog"
-	"pkg.icikowski.pl/sets"
+	"pkg.icikowski.pl/quiver/sets"
 
 	"git.sr.ht/~icikowski/account-center/internal/model"
 	"git.sr.ht/~icikowski/account-center/internal/shared/xlog"
@@ -95,7 +95,7 @@ func (e *evaluator) Evaluate(
 }
 
 func equalGroups(current, stored []string) bool {
-	return sets.Equal(sets.NewFromSlice(current), sets.NewFromSlice(stored))
+	return sets.NewFromSlice(current).Equal(sets.NewFromSlice(stored))
 }
 
 func effectiveRoleForService(

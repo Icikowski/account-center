@@ -83,5 +83,5 @@ golang.org/x/text v0.45.0 h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=
 golang.org/x/text v0.45.0/go.mod h1:HyjXI45nxFL2/k49Jgo8aVuS9htpab6JRFtRaNntmaU=
 golang.org/x/tools v0.54.0 h1:tT+OZzQ57B3lzu8qJEP7Wuw9EENlPGHJp/r5wQk2JYY=
 golang.org/x/tools v0.54.0/go.mod h1:yM00D0osYal/XCryfZXls84vNTsvWhi1iUF433evBo8=
-pkg.icikowski.pl/sets v1.1.1 h1:34k9Fc7TSdUpyxRBA2f4VtnF+KYeeD0XtiM8lr01zCY=
-pkg.icikowski.pl/sets v1.1.1/go.mod h1:77M+J+/dxHWO+lZTBCJjuIE+I/O26a8UugQg7LduvHI=
+pkg.icikowski.pl/quiver v1.0.0 h1:Pp2yo+M6oQ9auDeupwILj19oxvwhZQnxY6KX816Lb9U=
+pkg.icikowski.pl/quiver v1.0.0/go.mod h1:vS2EAh+l33pHrVdkln+Av/mSrkEHemmDmXz23oegkEE=

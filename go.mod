@@ -26,7 +26,7 @@ require (
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/text v0.45.0
-	pkg.icikowski.pl/sets v1.1.1
+	pkg.icikowski.pl/quiver v1.0.0
 )
 
 require (
