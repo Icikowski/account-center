@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"git.sr.ht/~icikowski/account-center/internal/consts"
+	"git.sr.ht/~icikowski/account-center/internal/model"
 )
 
 // BaseData represents the base data structure that is passed to all templates in the application.
@@ -16,6 +17,7 @@ type BaseData struct {
 	ShowBrowserExtensions bool
 	Counters              Counters
 	User                  *User
+	EffectiveServices     []model.EffectiveService
 }
 
 // Counters holds the number of services and knowledge base articles.

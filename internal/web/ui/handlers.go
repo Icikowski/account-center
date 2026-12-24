@@ -3,6 +3,7 @@ package ui
 import (
 	"html/template"
 	"net/http"
+	"slices"
 	"sort"
 
 	"github.com/go-chi/chi/v5"
@@ -99,7 +100,7 @@ func (h *uiHandler) catalog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	es := h.evaluator.Evaluate(r.Context(), h.catalogSource, session.User)
+	es := slices.Clone(layouts.FromContext(r.Context()).EffectiveServices)
 	sort.SliceStable(es, func(i, j int) bool {
 		return es[i].Name < es[j].Name
 	})
@@ -145,14 +146,15 @@ func (h *uiHandler) baseDataMiddleware(next http.Handler) http.Handler {
 		)
 
 		if session != nil {
-			effectiveServices := len(h.evaluator.Evaluate(ctx, h.catalogSource, session.User))
+			baseData.EffectiveServices = h.evaluator.Evaluate(ctx, h.catalogSource, session.User)
+
 			effectiveKnowledgeBaseArticles := 0
 			if h.knowledgeBaseSource != nil {
 				effectiveKnowledgeBaseArticles = len(h.knowledgeBaseSource.Snapshot().Articles)
 			}
 
 			baseData.Counters = layouts.Counters{
-				Services:              effectiveServices,
+				Services:              len(baseData.EffectiveServices),
 				KnowledgeBaseArticles: effectiveKnowledgeBaseArticles,
 			}
 			baseData.User = &layouts.User{
