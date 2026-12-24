@@ -1,6 +1,7 @@
 package evaluator
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"slices"
@@ -25,6 +26,14 @@ type Evaluator interface {
 		catalogProvider model.Reloader[model.Catalog],
 		user model.User,
 	) []model.EffectiveService
+
+	// Explain determines the effective access level for available services based on the user's data and returns the
+	// reasoning for each service the user has access to.
+	Explain(
+		ctx context.Context,
+		catalogProvider model.Reloader[model.Catalog],
+		user model.User,
+	) []model.ServiceExplanation
 }
 
 type evaluator struct {
@@ -49,7 +58,8 @@ func (e *evaluator) Evaluate(
 	var (
 		subject          = user.Subject
 		userGroups       = slices.Clone(user.Groups)
-		catalogTimestamp = catalogProvider.LastUpdate()
+		catalogSnapshot  = catalogProvider.Current()
+		catalogTimestamp = catalogSnapshot.LastUpdate
 		l                = e.log.With().Str(xlog.FieldSubject, subject).Logger()
 	)
 
@@ -64,21 +74,18 @@ func (e *evaluator) Evaluate(
 	}
 
 	var (
-		catalog      = catalogProvider.Snapshot()
-		services     = catalog.Services
-		globalAccess = catalog.GlobalAccess
+		catalog      = catalogSnapshot.Value
+		explanations = evaluateCatalog(catalog, sets.NewFromSlice(userGroups))
+		effective    = make([]model.EffectiveService, 0, len(explanations))
 	)
-
-	effective := make([]model.EffectiveService, 0, len(services))
-	for _, service := range services {
-		effectiveRole, ok := effectiveRoleForService(userGroups, service, globalAccess)
-		if !ok {
+	for _, explanation := range explanations {
+		if !explanation.Granted {
 			continue
 		}
 
 		effective = append(effective, model.EffectiveService{
-			Service:       service,
-			EffectiveRole: effectiveRole,
+			Service:       explanation.Service,
+			EffectiveRole: explanation.EffectiveRole,
 		})
 	}
 
@@ -94,40 +101,108 @@ func (e *evaluator) Evaluate(
 	return slices.Clone(effective)
 }
 
-func equalGroups(current, stored []string) bool {
-	return sets.NewFromSlice(current).Equal(sets.NewFromSlice(stored))
-}
-
-func effectiveRoleForService(
-	userGroups []string,
-	service model.Service,
-	globalAccess map[string]model.UserRole,
-) (model.UserRole, bool) {
-	effectiveRoles := matchingRoles(userGroups, service.Roles)
-	effectiveRoles = append(effectiveRoles, matchingRoles(userGroups, globalAccess)...)
-	if len(service.Roles) == 0 {
-		effectiveRoles = append(effectiveRoles, model.UserRoleGeneralAccess)
-	}
-	if len(effectiveRoles) == 0 {
-		return "", false
-	}
-
-	return model.OrderRoles(effectiveRoles)[0], true
-}
-
-func matchingRoles(
-	userGroups []string,
-	roles map[string]model.UserRole,
-) []model.UserRole {
-	if len(roles) == 0 {
-		return nil
-	}
-
-	matched := make([]model.UserRole, 0, len(roles))
-	for group, role := range roles {
-		if slices.Contains(userGroups, group) {
-			matched = append(matched, role)
+// Explain implements [Evaluator].
+func (e *evaluator) Explain(
+	_ context.Context,
+	catalogProvider model.Reloader[model.Catalog],
+	user model.User,
+) []model.ServiceExplanation {
+	all := evaluateCatalog(catalogProvider.Snapshot(), sets.NewFromSlice(user.Groups))
+	explanations := make([]model.ServiceExplanation, 0, len(all))
+	for _, explanation := range all {
+		if explanation.Granted {
+			explanations = append(explanations, explanation)
 		}
 	}
-	return matched
+	return explanations
+}
+
+func evaluateCatalog(catalog model.Catalog, groups *sets.Set[string]) []model.ServiceExplanation {
+	explanations := make([]model.ServiceExplanation, 0, len(catalog.Services))
+	for _, service := range catalog.Services {
+		explanations = append(explanations, explainService(groups, service, catalog.GlobalAccess))
+	}
+	return explanations
+}
+
+func explainService(
+	groups *sets.Set[string],
+	service model.Service,
+	globalAccess map[string]model.UserRole,
+) model.ServiceExplanation {
+	candidates := make([]model.AccessCandidate, 0, len(service.Roles)+len(globalAccess)+1)
+
+	for group, role := range service.Roles {
+		candidates = append(candidates, model.AccessCandidate{
+			Source:  model.AccessSourceServiceRole,
+			Group:   group,
+			Role:    role,
+			Matched: groups.Contains(group),
+		})
+	}
+	for group, role := range globalAccess {
+		candidates = append(candidates, model.AccessCandidate{
+			Source:  model.AccessSourceGlobalAccess,
+			Group:   group,
+			Role:    role,
+			Matched: groups.Contains(group),
+		})
+	}
+	if len(service.Roles) == 0 {
+		candidates = append(candidates, model.AccessCandidate{
+			Source:  model.AccessSourceGeneralAccess,
+			Role:    model.UserRoleGeneralAccess,
+			Matched: true,
+		})
+	}
+
+	sortCandidates(candidates)
+
+	explanation := model.ServiceExplanation{
+		Service:    service,
+		Candidates: candidates,
+	}
+	for i := range candidates {
+		if !candidates[i].Matched {
+			continue
+		}
+
+		candidates[i].Winner = true
+		explanation.Granted = true
+		explanation.EffectiveRole = candidates[i].Role
+		break
+	}
+	return explanation
+}
+
+var accessSourceOrder = map[model.AccessSource]int{
+	model.AccessSourceServiceRole:   0,
+	model.AccessSourceGlobalAccess:  1,
+	model.AccessSourceGeneralAccess: 2,
+}
+
+func sortCandidates(candidates []model.AccessCandidate) {
+	roles := make([]model.UserRole, 0, len(candidates))
+	for _, candidate := range candidates {
+		roles = append(roles, candidate.Role)
+	}
+
+	rank := make(map[model.UserRole]int, len(roles))
+	for i, role := range model.OrderRoles(roles) {
+		rank[role] = i
+	}
+
+	slices.SortFunc(candidates, func(a, b model.AccessCandidate) int {
+		if diff := cmp.Compare(rank[a.Role], rank[b.Role]); diff != 0 {
+			return diff
+		}
+		if diff := cmp.Compare(accessSourceOrder[a.Source], accessSourceOrder[b.Source]); diff != 0 {
+			return diff
+		}
+		return cmp.Compare(a.Group, b.Group)
+	})
+}
+
+func equalGroups(current, stored []string) bool {
+	return sets.NewFromSlice(current).Equal(sets.NewFromSlice(stored))
 }
