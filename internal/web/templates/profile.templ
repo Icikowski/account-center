@@ -1,0 +1,195 @@
+package templates
+
+import (
+	"strings"
+
+	"git.sr.ht/~icikowski/account-center/internal/i18n"
+	"git.sr.ht/~icikowski/account-center/internal/model"
+	"git.sr.ht/~icikowski/account-center/internal/web/components/avatar"
+	"git.sr.ht/~icikowski/account-center/internal/web/components/badge"
+	"git.sr.ht/~icikowski/account-center/internal/web/components/card"
+	"git.sr.ht/~icikowski/account-center/internal/web/components/empty"
+	"git.sr.ht/~icikowski/account-center/internal/web/components/icon"
+	"git.sr.ht/~icikowski/account-center/internal/web/components/tabs"
+	"git.sr.ht/~icikowski/account-center/internal/web/components/tooltip"
+	"git.sr.ht/~icikowski/account-center/internal/web/layouts"
+)
+
+const (
+	tabOverview    string = "overview"
+	tabEvaluations string = "evaluations"
+)
+
+templ Profile(user model.User, explanations []model.ServiceExplanation) {
+	@layouts.Page(i18n.T(ctx, i18n.KeySectionProfile), layouts.NavigationProfile) {
+		@tabs.Tabs(tabs.Props{DefaultValue: tabOverview, Class: "gap-4"}) {
+			@tabs.List(tabs.ListProps{Class: "w-full sm:w-fit"}) {
+				@tabs.Trigger(tabs.TriggerProps{Value: tabOverview}) {
+					@icon.User(icon.Props{Class: "size-4"})
+					{ i18n.T(ctx, i18n.KeyProfileOverview) }
+				}
+				@tabs.Trigger(tabs.TriggerProps{Value: tabEvaluations}) {
+					@icon.ShieldCheck(icon.Props{Class: "size-4"})
+					{ i18n.T(ctx, i18n.KeyProfileEvaluations) }
+				}
+			}
+			@tabs.Content(tabs.ContentProps{Value: tabOverview}) {
+				@profileOverview(user)
+			}
+			@tabs.Content(tabs.ContentProps{Value: tabEvaluations}) {
+				@profileEvaluations(explanations)
+			}
+		}
+	}
+}
+
+templ profileOverview(user model.User) {
+	{{
+		bd := layouts.FromContext(ctx)
+		userName := strings.TrimSpace(user.Name)
+		if userName == "" {
+			userName = i18n.T(ctx, i18n.KeyAuthUnknownUser)
+		}
+		userEmail := strings.TrimSpace(user.Email)
+		if userEmail == "" {
+			userEmail = i18n.T(ctx, i18n.KeyAuthNoEmail)
+		}
+		subject := strings.TrimSpace(user.Subject)
+		if subject == "" {
+			subject = i18n.T(ctx, i18n.KeyAuthNoSubject)
+		}
+	}}
+	<div class="space-y-4">
+		@card.Card() {
+			@card.Header() {
+				@card.Title() {
+					{ i18n.T(ctx, i18n.KeyProfileAccountTitle) }
+				}
+			}
+			@card.Content() {
+				<div class="space-y-4">
+					<div class="flex flex-wrap items-center gap-4">
+						@avatar.Avatar(avatar.Props{
+							Size:  avatar.SizeLg,
+							Class: "size-14 overflow-hidden rounded-xl after:rounded-xl",
+						}) {
+							@avatar.Image(avatar.ImageProps{
+								Src:   bd.User.ProfilePictureURL(),
+								Alt:   userName,
+								Class: "rounded-xl",
+							})
+							@avatar.Fallback(avatar.FallbackProps{Class: "rounded-xl"}) {
+								@icon.User(icon.Props{Class: "size-6"})
+							}
+						}
+						<div class="min-w-0">
+							<div class="text-base font-medium break-words">{ userName }</div>
+							<div class="text-muted-foreground text-sm break-all">{ userEmail }</div>
+						</div>
+					</div>
+					<div class="space-y-1 rounded-lg border p-3">
+						<div class="text-muted-foreground text-xs font-medium">
+							{ i18n.T(ctx, i18n.KeyProfileAccountSubject) }
+						</div>
+						<code class="block text-xs break-all">{ subject }</code>
+					</div>
+				</div>
+			}
+		}
+	</div>
+}
+
+templ profileEvaluations(explanations []model.ServiceExplanation) {
+	if len(explanations) == 0 {
+		@empty.Empty(empty.Props{Class: "border"}) {
+			@empty.Header() {
+				@empty.Media(empty.MediaProps{Variant: empty.MediaVariantIcon}) {
+					@icon.ShieldOff()
+				}
+				@empty.Title() {
+					{ i18n.T(ctx, i18n.KeyProfileEvaluationsEmptyTitle) }
+				}
+				@empty.Description() {
+					{ i18n.T(ctx, i18n.KeyProfileEvaluationsEmptyMessage) }
+				}
+			}
+		}
+	} else {
+		@card.Card() {
+			@card.Header() {
+				@card.Title() {
+					{ i18n.T(ctx, i18n.KeyProfileEvaluations) }
+				}
+			}
+			@card.Content() {
+				<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+					for _, explanation := range explanations {
+						@card.Card(card.Props{Size: card.SizeSm, Class: "bg-muted/30"}) {
+							@card.Header() {
+								@card.Title() {
+									{ explanation.Service.Name }
+								}
+							}
+							@card.Content() {
+								<div class="flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto">
+									for _, candidate := range explanation.Candidates {
+										if candidate.Matched {
+											@evaluationCandidateBadge(candidate)
+										}
+									}
+								</div>
+							}
+						}
+					}
+				</div>
+			}
+		}
+	}
+}
+
+templ evaluationCandidateBadge(candidate model.AccessCandidate) {
+	{{
+		role := i18n.T(ctx, i18n.UserRoleKey(candidate.Role))
+		variant := badge.VariantSecondary
+		if candidate.Winner {
+			variant = badge.VariantDefault
+		}
+	}}
+	@tooltip.Tooltip() {
+		{{
+			trigger := tooltip.Trigger(ctx)
+			trigger["tabindex"] = "0"
+		}}
+		@badge.Badge(badge.Props{
+			Variant:    variant,
+			Class:      "max-w-full gap-1.5 py-0.5",
+			Attributes: trigger,
+		}) {
+			if candidate.Source == model.AccessSourceServiceRole {
+				@icon.Shield(icon.Props{Class: "size-3"})
+			} else if candidate.Source == model.AccessSourceGlobalAccess {
+				@icon.Globe(icon.Props{Class: "size-3"})
+			} else {
+				@icon.Users(icon.Props{Class: "size-3"})
+			}
+			<span>{ role }</span>
+		}
+		@tooltip.Content(tooltip.ContentProps{Side: tooltip.SideTop}) {
+			<div class="space-y-1">
+				<div class="font-medium">
+					{ i18n.T(ctx, i18n.AccessSourceKey(candidate.Source)) }
+				</div>
+				<div class="flex flex-wrap items-center gap-1.5">
+					<span class="opacity-75">{ i18n.T(ctx, i18n.KeyProfileEvaluationsRole) }</span>
+					<span>{ role }</span>
+				</div>
+				if candidate.Winner {
+					<div class="flex items-center gap-1">
+						@icon.Check(icon.Props{Class: "size-3"})
+						{ i18n.T(ctx, i18n.KeyProfileCandidateWinner) }
+					</div>
+				}
+			</div>
+		}
+	}
+}

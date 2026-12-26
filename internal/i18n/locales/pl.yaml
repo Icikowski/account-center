@@ -52,6 +52,8 @@
   other: Nieznany użytkownik
 - id: auth.no_email
   other: Brak adresu e-mail
+- id: auth.no_subject
+  other: Brak identyfikatora podmiotu OIDC
 - id: language.english
   other: Angielski
 - id: language.polish
@@ -62,16 +64,42 @@
   other: Ciemny
 - id: label.resources
   other: Zasoby
+- id: label.settings
+  other: Ustawienia
 - id: section.catalog
   other: Katalog usług
 - id: section.knowledge_base
   other: Baza wiedzy
+- id: section.profile
+  other: Profil
 - id: catalog.go_to_service
   other: Przejdź do usługi
 - id: catalog.no_services.title
   other: Brak przypisanych usług
 - id: catalog.no_services.description
   other: Wygląda na to, że nie masz jeszcze żadnych usług przypisanych do swojego konta.
+- id: profile.overview
+  other: Przegląd
+- id: profile.evaluations
+  other: Oceny dostępu
+- id: profile.account.title
+  other: Konto
+- id: profile.account.subject
+  other: Identyfikator podmiotu OIDC
+- id: profile.evaluations.role
+  other: Rola
+- id: profile.evaluations.empty.title
+  other: Brak dostępnych usług
+- id: profile.evaluations.empty.description
+  other: Nie masz obecnie dostępu do żadnej usługi.
+- id: profile.candidate.winner
+  other: Reguła decydująca
+- id: profile.source.service_role
+  other: Rola w usłudze
+- id: profile.source.global_access
+  other: Dostęp globalny
+- id: profile.source.general_access
+  other: Dostęp ogólny
 - id: knowledge_base.go_to_article
   other: Przejdź do artykułu
 - id: knowledge_base.no_articles.title

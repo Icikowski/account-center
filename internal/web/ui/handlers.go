@@ -79,6 +79,8 @@ func (h *uiHandler) Bind(r chi.Router) {
 		r.HandleFunc(consts.RouteKnowledgeBase, h.knowledgeBaseDisabled)
 	}
 
+	r.HandleFunc(consts.RouteProfile, h.profile)
+
 	r.NotFound(h.notFound)
 	r.MethodNotAllowed(h.methodNotAllowed)
 }
@@ -127,6 +129,23 @@ func (h *uiHandler) knowledgeBaseArticle(
 
 func (h *uiHandler) knowledgeBaseDisabled(w http.ResponseWriter, r *http.Request) {
 	renderTemplate(w, r, http.StatusOK, templates.KnowledgeBaseDisabled())
+}
+
+func (h *uiHandler) profile(w http.ResponseWriter, r *http.Request) {
+	session := auth.FromContext(r.Context())
+	if session == nil {
+		http.Redirect(w, r, consts.RouteLogin, http.StatusSeeOther)
+		return
+	}
+
+	user := session.User
+
+	explanations := h.evaluator.Explain(r.Context(), h.catalogSource, user)
+	sort.SliceStable(explanations, func(i, j int) bool {
+		return explanations[i].Service.Name < explanations[j].Service.Name
+	})
+
+	renderTemplate(w, r, http.StatusOK, templates.Profile(user, explanations))
 }
 
 func (h *uiHandler) notFound(w http.ResponseWriter, r *http.Request) {

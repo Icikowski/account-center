@@ -52,6 +52,8 @@
   other: Unknown user
 - id: auth.no_email
   other: No e-mail address
+- id: auth.no_subject
+  other: No OIDC subject identifier
 - id: language.english
   other: English
 - id: language.polish
@@ -62,16 +64,42 @@
   other: Dark
 - id: label.resources
   other: Resources
+- id: label.settings
+  other: Settings
 - id: section.catalog
   other: Services catalog
 - id: section.knowledge_base
   other: Knowledge base
+- id: section.profile
+  other: Profile
 - id: catalog.go_to_service
   other: Go to service
 - id: catalog.no_services.title
   other: No services assigned
 - id: catalog.no_services.description
   other: It looks like you don't have any services assigned to your account yet.
+- id: profile.overview
+  other: Overview
+- id: profile.evaluations
+  other: Evaluations
+- id: profile.account.title
+  other: Account
+- id: profile.account.subject
+  other: OIDC subject identifier
+- id: profile.evaluations.role
+  other: Role
+- id: profile.evaluations.empty.title
+  other: No accessible services
+- id: profile.evaluations.empty.description
+  other: You don't currently have access to any services.
+- id: profile.candidate.winner
+  other: Decisive rule
+- id: profile.source.service_role
+  other: Service role
+- id: profile.source.global_access
+  other: Global access
+- id: profile.source.general_access
+  other: General access
 - id: knowledge_base.go_to_article
   other: Go to article
 - id: knowledge_base.no_articles.title

@@ -50,18 +50,37 @@ type sidebarNavItem struct {
 	Badge int
 }
 
+type sidebarNavGroup struct {
+	Key   i18n.Key
+	Items []sidebarNavItem
+}
+
 // sidebarNavigation returns the sidebar navigation entries for the given base data.
-func sidebarNavigation(bd BaseData) []sidebarNavItem {
-	return []sidebarNavItem{
+func sidebarNavigation(bd BaseData) []sidebarNavGroup {
+	return []sidebarNavGroup{
 		{
-			Item:  NavigationCatalog,
-			Icon:  icon.LayoutDashboard,
-			Badge: bd.Counters.Services,
+			Key: i18n.KeyLabelResources,
+			Items: []sidebarNavItem{
+				{
+					Item:  NavigationCatalog,
+					Icon:  icon.LayoutDashboard,
+					Badge: bd.Counters.Services,
+				},
+				{
+					Item:  NavigationKnowledgeBase,
+					Icon:  icon.NotebookTabs,
+					Badge: bd.Counters.KnowledgeBaseArticles,
+				},
+			},
 		},
 		{
-			Item:  NavigationKnowledgeBase,
-			Icon:  icon.NotebookTabs,
-			Badge: bd.Counters.KnowledgeBaseArticles,
+			Key: i18n.KeyLabelSettings,
+			Items: []sidebarNavItem{
+				{
+					Item: NavigationProfile,
+					Icon: icon.CircleUser,
+				},
+			},
 		},
 	}
 }
@@ -75,6 +94,10 @@ var (
 	NavigationKnowledgeBase = &NavigationItem{
 		Key: i18n.KeySectionKnowledgeBase,
 		URL: "/kb",
+	}
+	NavigationProfile = &NavigationItem{
+		Key: i18n.KeySectionProfile,
+		URL: "/profile",
 	}
 )
 

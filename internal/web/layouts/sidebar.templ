@@ -120,23 +120,25 @@ templ themeSwitcher() {
 }
 
 templ navMain(current *NavigationItem, bd BaseData) {
-	@sidebar.Group() {
-		@sidebar.GroupLabel() {
-			{ i18n.T(ctx, i18n.KeyLabelResources) }
-		}
-		@sidebar.Menu() {
-			for _, entry := range sidebarNavigation(bd) {
-				@sidebar.MenuItem() {
-					@sidebar.MenuButton(sidebar.MenuButtonProps{
-						Href:     entry.Item.URL,
-						Tooltip:  i18n.T(ctx, entry.Item.Key),
-						IsActive: entry.Item.IsActive(current),
-					}) {
-						@entry.Icon()
-						<span>{ i18n.T(ctx, entry.Item.Key) }</span>
-						if entry.Badge > 0 {
-							@sidebar.MenuBadge() {
-								{ entry.Badge }
+	for _, grp := range sidebarNavigation(bd) {
+		@sidebar.Group() {
+			@sidebar.GroupLabel() {
+				{ i18n.T(ctx, grp.Key) }
+			}
+			@sidebar.Menu() {
+				for _, entry := range grp.Items {
+					@sidebar.MenuItem() {
+						@sidebar.MenuButton(sidebar.MenuButtonProps{
+							Href:     entry.Item.URL,
+							Tooltip:  i18n.T(ctx, entry.Item.Key),
+							IsActive: entry.Item.IsActive(current),
+						}) {
+							@entry.Icon()
+							<span>{ i18n.T(ctx, entry.Item.Key) }</span>
+							if entry.Badge > 0 {
+								@sidebar.MenuBadge() {
+									{ entry.Badge }
+								}
 							}
 						}
 					}

@@ -21,6 +21,7 @@ const (
 	RouteCatalog                  = "/catalog"
 	RouteKnowledgeBase            = "/kb"
 	RouteKnowledgeBaseAttachments = "/kb/attachments"
+	RouteProfile                  = "/profile"
 
 	RouteAPI         = "/api"
 	RouteAPIV1       = "/v1"

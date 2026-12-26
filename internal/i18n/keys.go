@@ -41,6 +41,7 @@ const (
 	KeyAuthRefresh     Key = "auth.refresh"
 	KeyAuthUnknownUser Key = "auth.unknown_user"
 	KeyAuthNoEmail     Key = "auth.no_email"
+	KeyAuthNoSubject   Key = "auth.no_subject"
 
 	KeyLanguageEnglish Key = "language.english"
 	KeyLanguagePolish  Key = "language.polish"
@@ -49,13 +50,28 @@ const (
 	KeyThemeDark  Key = "theme.dark"
 
 	KeyLabelResources Key = "label.resources"
+	KeyLabelSettings  Key = "label.settings"
 
 	KeySectionCatalog       Key = "section.catalog"
 	KeySectionKnowledgeBase Key = "section.knowledge_base"
+	KeySectionProfile       Key = "section.profile"
 
 	KeyCatalogGoToService       Key = "catalog.go_to_service"
 	KeyCatalogNoServices        Key = "catalog.no_services.title"
 	KeyCatalogNoServicesMessage Key = "catalog.no_services.description"
+
+	KeyProfileOverview       Key = "profile.overview"
+	KeyProfileEvaluations    Key = "profile.evaluations"
+	KeyProfileAccountTitle   Key = "profile.account.title"
+	KeyProfileAccountSubject Key = "profile.account.subject"
+
+	KeyProfileEvaluationsRole         Key = "profile.evaluations.role"
+	KeyProfileEvaluationsEmptyTitle   Key = "profile.evaluations.empty.title"
+	KeyProfileEvaluationsEmptyMessage Key = "profile.evaluations.empty.description"
+	KeyProfileCandidateWinner         Key = "profile.candidate.winner"
+	KeyProfileSourceServiceRole       Key = "profile.source.service_role"
+	KeyProfileSourceGlobalAccess      Key = "profile.source.global_access"
+	KeyProfileSourceGeneralAccess     Key = "profile.source.general_access"
 
 	KeyKnowledgeBaseGoToArticle       Key = "knowledge_base.go_to_article"
 	KeyKnowledgeBaseNoArticles        Key = "knowledge_base.no_articles.title"
@@ -86,4 +102,9 @@ const (
 // UserRoleKey return a translation [Key] for a given [model.UserRole].
 func UserRoleKey(role model.UserRole) Key {
 	return Key("role." + string(role))
+}
+
+// AccessSourceKey returns a translation [Key] for a given [model.AccessSource].
+func AccessSourceKey(source model.AccessSource) Key {
+	return Key("profile.source." + string(source))
 }
