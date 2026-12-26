@@ -11,7 +11,7 @@ tool (
 require (
 	github.com/Oudwins/tailwind-merge-go v0.2.3
 	github.com/a-h/templ v0.3.1118
-	github.com/bmatcuk/doublestar/v4 v4.10.7
+	github.com/bmatcuk/doublestar/v4 v4.10.9
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/fsnotify/fsnotify v1.10.1
