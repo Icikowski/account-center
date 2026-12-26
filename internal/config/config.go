@@ -72,6 +72,7 @@ type InstanceConfig struct {
 	BaseURL               string `env:"BASE_URL"`
 	UseGravatar           bool   `env:"USE_GRAVATAR"            envDefault:"true"`
 	ShowBrowserExtensions bool   `env:"SHOW_BROWSER_EXTENSIONS" envDefault:"true"`
+	ShowProfilePage       bool   `env:"SHOW_PROFILE_PAGE"       envDefault:"true"`
 }
 
 // Validate checks if the [InstanceConfig] is valid.

@@ -13,11 +13,11 @@ import (
 
 // BaseData represents the base data structure that is passed to all templates in the application.
 type BaseData struct {
-	InstanceName          string
-	ShowBrowserExtensions bool
-	Counters              Counters
-	User                  *User
-	EffectiveServices     []model.EffectiveService
+	InstanceName      string
+	Features          Features
+	Counters          Counters
+	User              *User
+	EffectiveServices []model.EffectiveService
 }
 
 // Counters holds the number of services and knowledge base articles.
@@ -68,6 +68,12 @@ func (u *User) gravatarURL() string {
 	}
 
 	return "https://gravatar.com/avatar/" + emailHash + "?" + values.Encode()
+}
+
+// Features hold information about enabled optional features of the application.
+type Features struct {
+	BrowserExtensions bool
+	ProfilePage       bool
 }
 
 type contextKeyLayoutData struct{}

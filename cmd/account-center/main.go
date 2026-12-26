@@ -99,6 +99,7 @@ func main() {
 		cfg.Instance.Name,
 		cfg.Instance.UseGravatar,
 		cfg.Instance.ShowBrowserExtensions,
+		cfg.Instance.ShowProfilePage,
 		catalogProvider,
 		knowledgeBaseProvider,
 		storageBackend,

@@ -27,6 +27,7 @@ type uiHandler struct {
 	instanceName          string
 	useGravatar           bool
 	showBrowserExtensions bool
+	showProfilePage       bool
 	catalogSource         model.Reloader[model.Catalog]
 	knowledgeBaseSource   model.Reloader[model.KnowledgeBase]
 	evaluator             evaluator.Evaluator
@@ -35,8 +36,7 @@ type uiHandler struct {
 // NewHandler creates a new web UI handler with the provided instance name, catalog source, and knowledge base source.
 func NewHandler(
 	instanceName string,
-	useGravatar bool,
-	showBrowserExtensions bool,
+	useGravatar, showBrowserExtensions, showProfilePage bool,
 	catalogSource model.Reloader[model.Catalog],
 	knowledgeBaseSource model.Reloader[model.KnowledgeBase],
 	evaluator evaluator.Evaluator,
@@ -46,6 +46,7 @@ func NewHandler(
 		instanceName:          instanceName,
 		useGravatar:           useGravatar,
 		showBrowserExtensions: showBrowserExtensions,
+		showProfilePage:       showProfilePage,
 		catalogSource:         catalogSource,
 		knowledgeBaseSource:   knowledgeBaseSource,
 		evaluator:             evaluator,
@@ -78,8 +79,9 @@ func (h *uiHandler) Bind(r chi.Router) {
 	} else {
 		r.HandleFunc(consts.RouteKnowledgeBase, h.knowledgeBaseDisabled)
 	}
-
-	r.HandleFunc(consts.RouteProfile, h.profile)
+	if h.showProfilePage {
+		r.HandleFunc(consts.RouteProfile, h.profile)
+	}
 
 	r.NotFound(h.notFound)
 	r.MethodNotAllowed(h.methodNotAllowed)
@@ -161,7 +163,13 @@ func (h *uiHandler) baseDataMiddleware(next http.Handler) http.Handler {
 		var (
 			ctx      = r.Context()
 			session  = auth.FromContext(ctx)
-			baseData = layouts.BaseData{InstanceName: h.instanceName, ShowBrowserExtensions: h.showBrowserExtensions}
+			baseData = layouts.BaseData{
+				InstanceName: h.instanceName,
+				Features: layouts.Features{
+					BrowserExtensions: h.showBrowserExtensions,
+					ProfilePage:       h.showProfilePage,
+				},
+			}
 		)
 
 		if session != nil {

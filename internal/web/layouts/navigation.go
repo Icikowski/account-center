@@ -57,23 +57,26 @@ type sidebarNavGroup struct {
 
 // sidebarNavigation returns the sidebar navigation entries for the given base data.
 func sidebarNavigation(bd BaseData) []sidebarNavGroup {
-	return []sidebarNavGroup{
-		{
-			Key: i18n.KeyLabelResources,
-			Items: []sidebarNavItem{
-				{
-					Item:  NavigationCatalog,
-					Icon:  icon.LayoutDashboard,
-					Badge: bd.Counters.Services,
-				},
-				{
-					Item:  NavigationKnowledgeBase,
-					Icon:  icon.NotebookTabs,
-					Badge: bd.Counters.KnowledgeBaseArticles,
-				},
+	nav := make([]sidebarNavGroup, 1, 2)
+
+	nav[0] = sidebarNavGroup{
+		Key: i18n.KeyLabelResources,
+		Items: []sidebarNavItem{
+			{
+				Item:  NavigationCatalog,
+				Icon:  icon.LayoutDashboard,
+				Badge: bd.Counters.Services,
+			},
+			{
+				Item:  NavigationKnowledgeBase,
+				Icon:  icon.NotebookTabs,
+				Badge: bd.Counters.KnowledgeBaseArticles,
 			},
 		},
-		{
+	}
+
+	if bd.Features.ProfilePage {
+		nav = append(nav, sidebarNavGroup{
 			Key: i18n.KeyLabelSettings,
 			Items: []sidebarNavItem{
 				{
@@ -81,8 +84,10 @@ func sidebarNavigation(bd BaseData) []sidebarNavGroup {
 					Icon: icon.CircleUser,
 				},
 			},
-		},
+		})
 	}
+
+	return nav
 }
 
 // Predefined navigation roots that correspond to different sections of the application.

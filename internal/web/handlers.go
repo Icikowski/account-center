@@ -25,8 +25,7 @@ import (
 // NewHandler creates a new HTTP handler for the application, setting up routes for static assets and the UI.
 func NewHandler(
 	instanceName string,
-	useGravatar bool,
-	showBrowserExtensions bool,
+	useGravatar bool, showBrowserExtensions, showProfilePage bool,
 	catalogSource model.Reloader[model.Catalog],
 	knowledgeBaseSource model.Reloader[model.KnowledgeBase],
 	storageBackend store.StorageBackend,
@@ -45,6 +44,7 @@ func NewHandler(
 		instanceName,
 		useGravatar,
 		showBrowserExtensions,
+		showProfilePage,
 		catalogSource,
 		knowledgeBaseSource,
 		evaluator,
