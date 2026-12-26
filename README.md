@@ -10,12 +10,14 @@
 
 It serves HTTP only - **terminate TLS/SSL at a reverse proxy in front of it**.
 
-| Description            | Screenshot                                                                                                |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- |
-| Login                  | [![Login screen](docs/assets/screenshot-login.png)](docs/assets/screenshot-login.png)                     |
-| Services catalog       | [![Services catalog screen](docs/assets/screenshot-catalog.png)](docs/assets/screenshot-catalog.png)      |
-| Knowledge base listing | [![Knowledge base listing](docs/assets/screenshot-kb-list.png)](docs/assets/screenshot-kb-list.png)       |
-| Knowledge base article | [![Knowledge base article](docs/assets/screenshot-kb-article.png)](docs/assets/screenshot-kb-article.png) |
+| Description                | Screenshot                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Login                      | [![Login screen](docs/assets/screenshot-login.png)](docs/assets/screenshot-login.png)                                           |
+| Services catalog           | [![Services catalog screen](docs/assets/screenshot-catalog.png)](docs/assets/screenshot-catalog.png)                            |
+| Knowledge base listing     | [![Knowledge base listing](docs/assets/screenshot-kb-list.png)](docs/assets/screenshot-kb-list.png)                             |
+| Knowledge base article     | [![Knowledge base article](docs/assets/screenshot-kb-article.png)](docs/assets/screenshot-kb-article.png)                       |
+| Profile page - overview    | [![Profile page - overview](docs/assets/screenshot-profile-overview.png)](docs/assets/screenshot-profile-overview.png)          |
+| Profile page - evaluations | [![Profile page - evaluations](docs/assets/screenshot-profile-evaluations.png)](docs/assets/screenshot-profile-evaluations.png) |
 
 > **Warning**
 >

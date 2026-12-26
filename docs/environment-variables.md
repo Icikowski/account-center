@@ -12,6 +12,7 @@ Durations use Go-style syntax such as `500ms`, `10m`, and `24h`.
 | `AC_INSTANCE_BASE_URL`                | empty   | No       | Public base URL used for OIDC callback generation; required when TLS/SSL is terminated by a reverse proxy |
 | `AC_INSTANCE_USE_GRAVATAR`            | `true`  | No       | Enables Gravatar as the fallback avatar source if OIDC doesn't provide `picture` claim                    |
 | `AC_INSTANCE_SHOW_BROWSER_EXTENSIONS` | `true`  | No       | Shows the browser extension link in the collapsible user menu                                             |
+| `AC_INSTANCE_SHOW_PROFILE_PAGE`       | `true`  | No       | Serves and shows the profile page with OIDC account overview and access evaluation details                |
 
 ## Server
 

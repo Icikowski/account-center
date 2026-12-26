@@ -12,23 +12,24 @@ The application serves HTTP only. Deploy it behind a reverse proxy that terminat
 
 ## Routes
 
-| Route                   | Purpose                                                               |
-| ----------------------- | --------------------------------------------------------------------- |
-| `/`                     | Public landing page; authenticated users are redirected to `/catalog` |
-| `/catalog`              | Role-aware services catalog                                           |
-| `/kb`                   | Knowledge base root when enabled                                      |
-| `/kb/attachments/...`   | Assets referenced from KB articles                                    |
-| `/login`                | Starts the OIDC authorization flow                                    |
-| `/oidc-callback`        | OIDC callback endpoint                                                |
-| `/refresh`              | Forces a session refresh                                              |
-| `/logout`               | Clears the local session and attempts token revocation                |
-| `/api/v1/...`           | Read-only JSON API (see [API](api.md))                                |
-| `/api/openapi.yaml`     | OpenAPI description of the API                                        |
-| `/assets/...`           | Static frontend assets                                                |
-| `/manifest.webmanifest` | Web app manifest                                                      |
-| `/robots.txt`           | Robots exclusion file                                                 |
-| `/health/live`          | Liveness probe                                                        |
-| `/health/ready`         | Readiness probe for catalog, KB, and storage                          |
+| Route                   | Purpose                                                                             |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| `/`                     | Public landing page; authenticated users are redirected to `/catalog`               |
+| `/catalog`              | Role-aware services catalog                                                         |
+| `/kb`                   | Knowledge base root when enabled                                                    |
+| `/kb/attachments/...`   | Assets referenced from KB articles                                                  |
+| `/profile`              | Profile page with OIDC account overview and access evaluation details, when enabled |
+| `/login`                | Starts the OIDC authorization flow                                                  |
+| `/oidc-callback`        | OIDC callback endpoint                                                              |
+| `/refresh`              | Forces a session refresh                                                            |
+| `/logout`               | Clears the local session and attempts token revocation                              |
+| `/api/v1/...`           | Read-only JSON API (see [API](api.md))                                              |
+| `/api/openapi.yaml`     | OpenAPI description of the API                                                      |
+| `/assets/...`           | Static frontend assets                                                              |
+| `/manifest.webmanifest` | Web app manifest                                                                    |
+| `/robots.txt`           | Robots exclusion file                                                               |
+| `/health/live`          | Liveness probe                                                                      |
+| `/health/ready`         | Readiness probe for catalog, KB, and storage                                        |
 
 ## Startup
 
